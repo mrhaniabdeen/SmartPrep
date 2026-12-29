@@ -1,4 +1,4 @@
-# grade-12-preparation-semester-2
+# SmartPrep
 It contains preparation for grade 12 semester 2
 # My GitHub Learning Journey
 
