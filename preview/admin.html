@@ -48,7 +48,7 @@
 <div class="main">
 <section id="view-overview" class="view">
 <div class="stats"><div class="stat"><small>Total accounts</small><strong id="statUsers">—</strong></div><div class="stat"><small>Teachers</small><strong id="statTeachers">—</strong></div><div class="stat"><small>Assistant programmers</small><strong id="statAssistants">—</strong></div><div class="stat"><small>Active devices</small><strong id="statDevices">—</strong></div></div>
-<div class="panel"><h2>Welcome to SmartPrep administration</h2><p class="muted">Your Super Admin account has full control. Assistant programmers receive only the permissions you grant. Teacher accounts can access only the stages assigned to them.</p><div class="notice">Security rule: Super Admin status is protected in server-side account metadata and cannot be granted from the public registration form.</div></div>
+<div class="panel"><h2>Welcome to SmartPrep administration</h2><p class="muted">Your Super Admin account has full control. Assistant programmers can add and manage learning content only. They cannot invite users, create accounts, manage teachers, change subscriptions or access administration settings. Teacher accounts can access only the stages assigned to them.</p><div class="notice">Security rule: Super Admin status is protected in server-side account metadata and cannot be granted from the public registration form.</div></div>
 <div class="panel"><h2>Add accounts</h2><p class="muted">Create an invitation for a teacher or an assistant programmer.</p><div class="quick-add-grid"><div class="quick-add-card"><h3>Teacher account</h3><p>Invite a teacher, then assign the subscribed stages they can access.</p><button class="btn" type="button" data-invite-role="teacher">＋ Add teacher</button></div><div class="quick-add-card"><h3>Assistant programmer</h3><p>Invite an assistant and configure their administrative permissions.</p><button class="btn" type="button" data-invite-role="assistant_programmer">＋ Add assistant programmer</button></div></div></div>
 </section>
 <section id="view-accounts" class="view hidden">
@@ -72,7 +72,7 @@ const SUPABASE_URL="https://wxluscbjezfqgeikfdos.supabase.co";
 const SUPABASE_KEY="sb_publishable_dlAPokWtbPiZc2aNU-Z25Q_AcyuaktJ";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
-const permissions=[["manage_teachers","Manage teachers"],["manage_assistant_programmers","Manage assistant programmers"],["manage_subscriptions","Manage subscriptions"],["manage_stages","Manage stages"],["manage_content","Manage content"],["view_device_activity","View device activity"],["view_audit_logs","View audit logs"],["manage_settings","Manage settings"]];
+const permissions=[["manage_content","Add and manage learning content only"]];
 let users=[],subs=[],currentPermissionUser=null;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=s=>s?new Date(s).toLocaleString():"—";
