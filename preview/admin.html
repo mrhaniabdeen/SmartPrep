@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#25104f"><title>SmartPrep | Super Admin</title>
+<meta name="theme-color" content="#5427a6"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="SmartPrep"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml"><title>SmartPrep | Super Admin</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--ink:#21183a;--muted:#716b80;--purple:#5427a6;--purple2:#7a48d4;--lav:#f1ebff;--line:#e7e0f1;--paper:#fff;--bg:#f8f6fc;--green:#27836c;--red:#b43d58}
@@ -123,4 +123,5 @@ $("refreshUsers").addEventListener("click",loadUsers);$("refreshDevices").addEve
 $("userSearch").addEventListener("input",()=>{const term=$("userSearch").value.toLowerCase();document.querySelectorAll("#usersBody tr").forEach(tr=>tr.classList.toggle("hidden",!tr.textContent.toLowerCase().includes(term)))});
 db.auth.onAuthStateChange((_event)=>{if(_event==="PASSWORD_RECOVERY"){$("loginView").classList.add("hidden");$("appView").classList.add("hidden");$("resetView").classList.remove("hidden")}if(_event==="SIGNED_OUT"){$("appView").classList.add("hidden");$("logoutBtn").classList.add("hidden");$("loginView").classList.remove("hidden")}});
 boot();
+if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(err => console.warn("SmartPrep install support:", err))); }
 </script></body></html>
