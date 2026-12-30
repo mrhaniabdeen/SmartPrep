@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#25104f"><title>SmartPrep · Super Admin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--ink:#21183a;--muted:#716b80;--purple:#5427a6;--purple2:#7a48d4;--lav:#f1ebff;--line:#e7e0f1;--paper:#fff;--bg:#f8f6fc;--green:#27836c;--red:#b43c55}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,"Segoe UI",Arial,sans-serif}button,input,select{font:inherit}button{cursor:pointer}
+.top{background:linear-gradient(120deg,#241044,#51259a 62%,#7749c7);color:white;padding:20px max(20px,calc((100% - 1180px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-size:21px;font-weight:800}.tag{font-size:11px;border:1px solid #ffffff55;padding:6px 10px;border-radius:99px;color:#eadfff}
+.wrap{width:min(100% - 32px,1180px);margin:28px auto 60px}.login{max-width:430px;margin:60px auto;background:white;border:1px solid var(--line);border-radius:18px;padding:28px;box-shadow:0 12px 35px #2a164b12}.login h1{margin:0 0 5px}.login p,.muted{color:var(--muted)}label{display:block;font-size:13px;font-weight:700;margin:12px 0 6px}input,select{width:100%;height:43px;border:1px solid #d9d0e8;border-radius:9px;padding:0 11px;background:#fff;color:var(--ink)}.btn{border:0;border-radius:9px;background:var(--purple);color:white;padding:10px 15px;font-weight:700}.btn.secondary{background:white;color:var(--purple);border:1px solid #d9cbed}.btn.danger{background:#fff1f3;color:var(--red);border:1px solid #f0cbd2}.wide{width:100%;margin-top:15px}.hidden{display:none!important}
+.header{display:flex;align-items:end;justify-content:space-between;gap:14px;margin-bottom:18px}.header h1{margin:0;font-size:30px}.header p{margin:3px 0;color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}.stat,.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:17px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:25px;color:var(--purple);margin-top:5px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.tabs button{border:1px solid #ded4ef;background:#fff;color:var(--purple);padding:9px 13px;border-radius:9px}.tabs button.active{background:var(--purple);color:white}.panel h2{margin:0 0 13px;font-size:18px}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.row input,.row select{width:auto;min-width:170px;flex:1}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:720px}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid var(--line);vertical-align:middle}th{font-size:12px;color:var(--muted);background:#fcfaff}td small{display:block;color:var(--muted)}.pill{display:inline-block;border-radius:99px;background:var(--lav);color:var(--purple);padding:4px 9px;font-size:11px;font-weight:700}.pill.off{background:#f2f0f4;color:#777}.actions{display:flex;gap:6px;flex-wrap:wrap}.actions button{font-size:12px;padding:6px 9px}.checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}.checks label{display:flex;align-items:center;gap:8px;margin:0;font-weight:500}.checks input{width:auto;height:auto}.notice{background:#f7f2ff;border:1px solid #e4d7f7;padding:12px;border-radius:10px;color:#55416f;font-size:13px}.error{color:var(--red);font-size:13px;margin-top:10px}.success{color:var(--green);font-size:13px;margin-top:10px}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}.header{align-items:start;flex-direction:column}.checks{grid-template-columns:1fr}.top{padding:18px}}
+</style></head>
+<body>
+<header class="top"><div class="brand">SmartPrep</div><span class="tag">SUPER ADMIN CONTROL PANEL</span></header>
+<main class="wrap">
+<section id="login" class="login">
+<h1>Super Admin</h1><p>Sign in to manage SmartPrep accounts and settings.</p>
+<label>Email</label><input id="email" type="email" value="mr.haniabdeen@gmail.com" autocomplete="username">
+<label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Your account password">
+<button class="btn wide" id="loginBtn">Sign in</button><div id="loginMsg"></div>
+</section>
+<section id="app" class="hidden">
+<div class="header"><div><h1>Administration</h1><p id="welcome">SmartPrep control centre</p></div><button class="btn secondary" id="logout">Sign out</button></div>
+<div class="grid">
+<div class="stat"><small>Registered accounts</small><strong id="totalUsers">—</strong></div>
+<div class="stat"><small>Teachers</small><strong id="teacherCount">—</strong></div>
+<div class="stat"><small>Assistant programmers</small><strong id="assistantCount">—</strong></div>
+<div class="stat"><small>Active accounts</small><strong id="activeCount">—</strong></div>
+</div>
+<nav class="tabs">
+<button class="active" data-tab="users">Accounts</button><button data-tab="permissions">Assistant permissions</button><button data-tab="stages">Stage subscriptions</button><button data-tab="devices">Device activity</button><button data-tab="audit">Audit log</button>
+</nav>
+<section class="panel tab" id="users">
+<h2>Accounts</h2><div class="notice">Create or invite new users from Supabase Authentication → Users. This panel manages the roles and access of accounts that already exist. The Super Admin role is protected and cannot be assigned or removed here.</div>
+<div class="row" style="margin:14px 0"><input id="search" placeholder="Search by name or email"><button class="btn secondary" id="refresh">Refresh</button></div>
+<div class="table-wrap"><table><thead><tr><th>Name / Email</th><th>Role</th><th>Status</th><th>Created</th><th>Actions</th></tr></thead><tbody id="usersBody"></tbody></table></div>
+</section>
+<section class="panel tab hidden" id="permissions">
+<h2>Assistant programmer permissions</h2><label>Choose assistant programmer</label><select id="assistantSelect"><option value="">Select an account</option></select>
+<div class="checks" id="permissionChecks">
+<label><input type="checkbox" value="manage_teachers"> Manage teacher accounts</label>
+<label><input type="checkbox" value="manage_assistant_programmers"> Manage assistant programmers</label>
+<label><input type="checkbox" value="manage_subscriptions"> Manage subscriptions</label>
+<label><input type="checkbox" value="manage_stages"> Manage stages</label>
+<label><input type="checkbox" value="manage_content"> Manage lesson content</label>
+<label><input type="checkbox" value="view_device_activity"> View device activity</label>
+<label><input type="checkbox" value="view_audit_logs"> View audit logs</label>
+<label><input type="checkbox" value="manage_settings"> Manage settings</label>
+</div><button class="btn" id="savePermissions">Save permissions</button><div id="permissionMsg"></div>
+<p class="muted">Assistant programmers cannot create or modify Super Admin accounts or grant themselves higher privileges.</p>
+</section>
+<section class="panel tab hidden" id="stages">
+<h2>Teacher stage subscriptions</h2><label>Teacher</label><select id="teacherSelect"><option value="">Select a teacher</option></select>
+<label>Stage</label><select id="stageSelect"><option>G5</option><option>G6</option><option>G7</option><option>G8</option><option>G9</option><option>G10</option><option>G11</option><option>G12</option></select>
+<div class="row" style="margin-top:14px"><button class="btn" id="assignStage">Activate stage access</button><button class="btn danger" id="revokeStage">Deactivate stage access</button></div><div id="stageMsg"></div>
+</section>
+<section class="panel tab hidden" id="devices">
+<h2>Device activity</h2><div class="notice">The device-session table is ready, but device fingerprint registration and one-device-at-a-time enforcement are not yet connected to the teacher sign-in flow.</div>
+<div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>User ID</th><th>Device</th><th>First seen</th><th>Last seen</th><th>Status</th></tr></thead><tbody id="devicesBody"><tr><td colspan="5" class="muted">No device sessions recorded yet.</td></tr></tbody></table></div>
+</section>
+<section class="panel tab hidden" id="audit">
+<h2>Recent administration activity</h2><div class="table-wrap"><table><thead><tr><th>Date</th><th>Actor</th><th>Target</th><th>Action</th><th>Details</th></tr></thead><tbody id="auditBody"></tbody></table></div>
+</section>
+<div id="appMsg"></div>
+</section>
+</main>
+<script>
+const SUPABASE_URL="https://wxluscbjezfqgeikfdos.supabase.co";
+const SUPABASE_KEY="sb_publishable_dlAPokWtbPiZc2aNU-Z25Q_AcyuaktJ";
+const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let profiles=[],currentUser=null;
+const $=id=>document.getElementById(id);
+function message(id,text,ok=false){$(id).className=ok?"success":"error";$(id).textContent=text;}
+function safe(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+async function signIn(){
+ $("loginMsg").textContent="";
+ const {data,error}=await client.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
+ if(error){message("loginMsg",error.message);return;}
+ await loadApp();
+}
+$("loginBtn").onclick=signIn;
+$("password").addEventListener("keydown",e=>{if(e.key==="Enter")signIn()});
+$("logout").onclick=async()=>{await client.auth.signOut();$("app").classList.add("hidden");$("login").classList.remove("hidden");};
+async function loadApp(){
+ const {data:{user}}=await client.auth.getUser();
+ if(!user){$("login").classList.remove("hidden");return;}
+ if(user.app_metadata?.app_role!=="super_admin"||user.app_metadata?.is_active===false){
+ await client.auth.signOut();message("loginMsg","This account is not authorised as Super Admin.");$("login").classList.remove("hidden");return;
+ }
+ currentUser=user;$("login").classList.add("hidden");$("app").classList.remove("hidden");
+ $("welcome").textContent="Signed in as "+user.email;
+ await refreshData();
+}
+async function rpc(name,args={}){
+ const {data,error}=await client.rpc(name,args);if(error)throw error;return data;
+}
+async function refreshData(){
+ try{
+ profiles=await rpc("admin_list_users");
+ $("totalUsers").textContent=profiles.length;$("teacherCount").textContent=profiles.filter(x=>x.role==="teacher").length;
+ $("assistantCount").textContent=profiles.filter(x=>x.role==="assistant_programmer").length;
+ $("activeCount").textContent=profiles.filter(x=>x.is_active).length;
+ renderUsers();fillSelects();await loadAudit();
+ }catch(e){message("appMsg","Could not load administration data: "+e.message);}
+}
+function renderUsers(){
+ const q=$("search").value.toLowerCase();
+ $("usersBody").innerHTML=profiles.filter(p=>(p.email+" "+p.display_name).toLowerCase().includes(q)).map(p=>`<tr><td><b>${safe(p.display_name)}</b><small>${safe(p.email)}</small></td><td><span class="pill">${safe(p.role)}</span></td><td><span class="pill ${p.is_active?"":"off"}">${p.is_active?"Active":"Disabled"}</span></td><td>${new Date(p.created_at).toLocaleDateString()}</td><td><div class="actions">${p.role!=="super_admin"?`<button class="btn secondary" data-role="${p.user_id}">Change role</button><button class="btn ${p.is_active?"danger":"secondary"}" data-active="${p.user_id}">${p.is_active?"Disable":"Enable"}</button>`:"Protected"}</div></td></tr>`).join("");
+ document.querySelectorAll("[data-role]").forEach(b=>b.onclick=()=>changeRole(b.dataset.role));
+ document.querySelectorAll("[data-active]").forEach(b=>b.onclick=()=>toggleActive(b.dataset.active));
+}
+async function changeRole(id){
+ const p=profiles.find(x=>x.user_id===id);const next=prompt("Enter role: teacher or assistant_programmer",p.role);if(!next||next===p.role)return;
+ if(!["teacher","assistant_programmer"].includes(next)){alert("Invalid role.");return;}
+ try{await rpc("admin_set_user_role",{target_user_id:id,new_role:next});await refreshData();}catch(e){alert(e.message);}
+}
+async function toggleActive(id){
+ const p=profiles.find(x=>x.user_id===id);if(!confirm((p.is_active?"Disable":"Enable")+" "+p.email+"?"))return;
+ try{await rpc("admin_set_user_active",{target_user_id:id,active:!p.is_active});await refreshData();}catch(e){alert(e.message);}
+}
+function fillSelects(){
+ $("assistantSelect").innerHTML='<option value="">Select an account</option>'+profiles.filter(p=>p.role==="assistant_programmer"&&p.is_active).map(p=>`<option value="${p.user_id}">${safe(p.email)}</option>`).join("");
+ $("teacherSelect").innerHTML='<option value="">Select a teacher</option>'+profiles.filter(p=>p.role==="teacher"&&p.is_active).map(p=>`<option value="${p.user_id}">${safe(p.email)}</option>`).join("");
+}
+$("assistantSelect").onchange=async()=>{
+ document.querySelectorAll("#permissionChecks input").forEach(c=>c.checked=false);const id=$("assistantSelect").value;if(!id)return;
+ try{const {data,error}=await client.from("assistant_permissions").select("permission_key").eq("user_id",id);if(error)throw error;const keys=(data||[]).map(x=>x.permission_key);document.querySelectorAll("#permissionChecks input").forEach(c=>c.checked=keys.includes(c.value));}catch(e){message("permissionMsg",e.message);}
+};
+$("savePermissions").onclick=async()=>{
+ const id=$("assistantSelect").value;if(!id){message("permissionMsg","Select an assistant programmer.");return;}
+ const permission_keys=[...document.querySelectorAll("#permissionChecks input:checked")].map(c=>c.value);
+ try{await rpc("admin_set_assistant_permissions",{target_user_id:id,permission_keys});message("permissionMsg","Permissions saved.",true);}catch(e){message("permissionMsg",e.message);}
+};
+$("assignStage").onclick=()=>stageAction(true);$("revokeStage").onclick=()=>stageAction(false);
+async function stageAction(active){
+ const id=$("teacherSelect").value;if(!id){message("stageMsg","Select a teacher.");return;}
+ try{await rpc("admin_assign_stage",{target_user_id:id,target_stage:$("stageSelect").value,active});message("stageMsg","Stage access updated.",true);await loadAudit();}catch(e){message("stageMsg",e.message);}
+}
+async function loadAudit(){
+ const logs=await rpc("admin_list_audit_logs");
+ $("auditBody").innerHTML=logs.map(x=>`<tr><td>${new Date(x.created_at).toLocaleString()}</td><td>${safe(x.actor_email)}</td><td>${safe(x.target_email)}</td><td>${safe(x.action)}</td><td>${safe(JSON.stringify(x.details))}</td></tr>`).join("")||'<tr><td colspan="5">No activity yet.</td></tr>';
+}
+$("search").oninput=renderUsers;$("refresh").onclick=refreshData;
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{
+ document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));
+ document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("hidden",x.id!==b.dataset.tab));
+});
+client.auth.getSession().then(({data})=>{if(data.session)loadApp();});
+</script></body></html>
