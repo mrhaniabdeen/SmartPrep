@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#25104f">
+<title>SmartPrep | Teacher Workspace Preview</title>
+<style>
+:root{--ink:#21183a;--muted:#716b80;--purple:#5427a6;--purple2:#7a48d4;--lav:#f1ebff;--line:#e7e0f1;--paper:#fff;--bg:#f8f6fc;--green:#27836c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,"Segoe UI",Arial,sans-serif;line-height:1.5}
+button,input{font:inherit}.top{background:linear-gradient(120deg,#241044,#51259a 62%,#7749c7);color:#fff;padding:22px max(22px,calc((100% - 1080px)/2)) 32px}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:21px;letter-spacing:.2px}.mark{width:39px;height:39px;border-radius:13px;background:#fff;color:#5427a6;display:grid;place-items:center;font-weight:900;font-size:21px;box-shadow:0 5px 18px #16092e55}.tag{font-size:12px;color:#e9ddff;border:1px solid #ffffff45;border-radius:99px;padding:6px 11px}
+.wrap{width:min(100% - 36px,1000px);margin:28px auto 60px}.welcome{display:flex;align-items:end;justify-content:space-between;gap:16px;margin:0 0 19px}.welcome h1{font-size:clamp(25px,4vw,34px);margin:0 0 4px}.welcome p{margin:0;color:var(--muted)}
+.quote{position:relative;overflow:hidden;background:linear-gradient(115deg,#32145f,#6335b0 68%,#8255cf);border-radius:22px;padding:27px 30px;color:#fff;box-shadow:0 14px 32px #43207822;margin-bottom:31px}
+.quote:after{content:"✦";position:absolute;right:34px;top:-32px;font-size:160px;color:#ffffff12}.quote small{color:#e1d3ff;text-transform:uppercase;letter-spacing:1.6px;font-weight:700;font-size:11px}.quote blockquote{position:relative;z-index:1;font-family:Georgia,serif;font-size:clamp(20px,3vw,27px);line-height:1.35;margin:12px 0 10px;max-width:780px}.quote .foot{color:#e7dcff;font-size:12px}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:0 0 14px}.section-head h2{font-size:19px;margin:0}.section-head span{font-size:12px;color:var(--muted)}
+.stages{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px}.stage{border:1px solid var(--line);background:#fff;border-radius:17px;padding:19px;text-align:left;cursor:pointer;box-shadow:0 4px 14px #28134b08;transition:.18s}.stage:hover{transform:translateY(-3px);border-color:#bda8e7;box-shadow:0 10px 24px #28134b13}.stage .num{width:48px;height:48px;border-radius:15px;background:var(--lav);color:var(--purple);display:grid;place-items:center;font-size:21px;font-weight:800;margin-bottom:14px}.stage strong{display:block;font-size:17px}.stage small{color:var(--muted)}
+.note{font-size:12px;color:var(--muted);margin:12px 2px}
+.login{max-width:430px;margin:54px auto;background:#fff;padding:30px;border:1px solid var(--line);border-radius:20px;box-shadow:0 12px 35px #2a164b12}.login h1{margin:0 0 5px}.login p{color:var(--muted);margin:0 0 22px}.login label{display:block;font-weight:700;font-size:13px;margin:0 0 7px}.login input{width:100%;height:49px;border:1px solid #d9d0e8;border-radius:10px;padding:0 13px;letter-spacing:3px;font-size:18px}.primary{margin-top:14px;width:100%;height:48px;border:0;border-radius:10px;background:var(--purple);color:white;font-weight:700;cursor:pointer}.hint{font-size:11px;color:var(--muted);margin-top:12px}
+.hidden{display:none!important}.back{border:0;background:transparent;color:var(--purple);font-weight:700;cursor:pointer;padding:0;margin:0 0 18px}.stage-title{margin-bottom:20px}.stage-title h1{margin:0;font-size:30px}.stage-title p{margin:4px 0;color:var(--muted)}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.tile{border:1px solid var(--line);background:#fff;border-radius:16px;padding:20px;min-height:112px;display:flex;align-items:center;gap:14px;cursor:pointer;text-align:left;color:var(--ink)}.tile:hover{border-color:#bda8e7;background:#fdfcff}.tile .ico{width:46px;height:46px;border-radius:13px;background:var(--lav);display:grid;place-items:center;color:var(--purple);font-size:22px;flex-shrink:0}.tile strong{display:block;font-size:16px}.tile small{color:var(--muted)}
+.subpanel{margin-top:18px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px}.subpanel h3{margin:0 0 12px}.theme{border:1px solid var(--line);border-radius:12px;margin:10px 0;overflow:hidden}.theme summary{padding:13px 15px;font-weight:700;cursor:pointer;background:#fbf9ff}.units{padding:8px 14px 13px;display:flex;gap:9px;flex-wrap:wrap}.units button{border:1px solid #ded4ef;background:#fff;border-radius:8px;padding:8px 12px;color:var(--purple);cursor:pointer}
+footer{text-align:center;color:#91899f;font-size:11px;margin:35px 0 0}
+@media(max-width:620px){.top{padding:18px 18px 25px}.wrap{width:min(100% - 28px,1000px);margin-top:22px}.quote{padding:22px 21px;border-radius:17px}.tiles{grid-template-columns:1fr}.welcome{align-items:start;flex-direction:column}.tag{font-size:10px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="nav"><div class="brand"><span class="mark">S</span><span>SmartPrep</span></div><span class="tag">TEACHER WORKSPACE</span></div></header>
+<main class="wrap">
+<section id="loginView" class="login">
+<h1>Welcome back</h1><p>Enter your teacher access code to continue.</p>
+<label for="accessCode">Teacher access code</label><input id="accessCode" type="text" placeholder="Enter your code" autocomplete="one-time-code" maxlength="24">
+<button class="primary" id="loginBtn">Continue</button>
+<div class="hint">Interface preview only. Secure code verification and device activation will be connected during the account-system stage.</div>
+</section>
+<section id="homeView" class="hidden">
+<div class="welcome"><div><h1>Welcome, Teacher</h1><p>Your subscribed stages are ready.</p></div><span class="tag" style="background:#eee7fa;color:#5427a6;border-color:#ded2f2">MY WORKSPACE</span></div>
+<div class="quote"><small>Daily inspiration for teachers</small><blockquote id="dailyQuote"></blockquote><div class="foot">A daily reminder of the difference you make.</div></div>
+<div class="section-head"><h2>My subscribed stages</h2><span>Active subscriptions</span></div>
+<div class="stages" id="stageList">
+<button class="stage" data-stage="12"><span class="num">12</span><strong>Grade 12</strong><small>Open stage workspace →</small></button>
+</div>
+<div class="note">Sample stage shown for interface review. The live account will display only the stages assigned to that teacher.</div>
+</section>
+<section id="stageView" class="hidden">
+<button class="back" id="backHome">← Back to my stages</button>
+<div class="stage-title"><h1 id="stageHeading">Grade 12</h1><p>Choose a section to continue.</p></div>
+<div class="tiles">
+<button class="tile" id="prepBtn"><span class="ico">▤</span><span><strong>Lesson Preparation</strong><small>Browse and open lesson preparations</small></span></button>
+<button class="tile" data-panel="warm"><span class="ico">☀</span><span><strong>Warming Up</strong><small>Lesson warm-up activities</small></span></button>
+<button class="tile" data-panel="closing"><span class="ico">✓</span><span><strong>Closing Assessment</strong><small>Check students’ learning</small></span></button>
+<button class="tile" data-panel="activities"><span class="ico">◇</span><span><strong>Activities</strong><small>Teaching and practice activities</small></span></button>
+<button class="tile" data-panel="resources"><span class="ico">▣</span><span><strong>Resources</strong><small>Browse by Theme and Unit</small></span></button>
+</div>
+<div id="detailPanel" class="subpanel hidden"></div>
+</section>
+<footer>SmartPrep · Teacher support workspace</footer>
+</main>
+<script>
+const quotes=[
+"“A great teacher doesn’t just teach; they inspire a lifelong love of learning.”",
+"“The influence of a good teacher can never be erased.”",
+"“Every lesson is an opportunity to make a difference.”",
+"“Teaching is the art of helping discovery happen.”",
+"“Small steps in learning can lead to remarkable journeys.”",
+"“Your patience today can become a student’s confidence tomorrow.”",
+"“A teacher plants seeds of knowledge that grow beyond the classroom.”"
+];
+const day=Math.floor(Date.now()/86400000);
+document.getElementById('dailyQuote').textContent=quotes[day%quotes.length];
+const loginView=document.getElementById('loginView'),homeView=document.getElementById('homeView'),stageView=document.getElementById('stageView');
+document.getElementById('loginBtn').addEventListener('click',()=>{
+ if(!document.getElementById('accessCode').value.trim()){alert('Please enter your teacher access code.');return;}
+ loginView.classList.add('hidden');homeView.classList.remove('hidden');
+});
+document.querySelectorAll('.stage').forEach(b=>b.addEventListener('click',()=>{homeView.classList.add('hidden');stageView.classList.remove('hidden');document.getElementById('stageHeading').textContent='Grade '+b.dataset.stage;}));
+document.getElementById('backHome').addEventListener('click',()=>{stageView.classList.add('hidden');homeView.classList.remove('hidden');document.getElementById('detailPanel').classList.add('hidden');});
+document.getElementById('prepBtn').addEventListener('click',()=>{window.location.href='index.html';});
+const panel=document.getElementById('detailPanel');
+document.querySelectorAll('[data-panel]').forEach(b=>b.addEventListener('click',()=>{
+ const kind=b.dataset.panel;panel.classList.remove('hidden');
+ if(kind==='resources'){
+ panel.innerHTML='<h3>Resources · Grade 12</h3>'+['Theme 1 · News and the Media','Theme 2 · Work and Careers','Theme 3 · Health and Safety','Theme 4 · Citizenship'].map((t,i)=>'<details class="theme"><summary>'+t+'</summary><div class="units">'+[1,2,3,4,5].map(n=>'<button type="button">Unit '+n+'</button>').join('')+'</div></details>').join('');
+ }else{
+ const titles={warm:'Warming Up',closing:'Closing Assessment',activities:'Activities'};
+ panel.innerHTML='<h3>'+titles[kind]+'</h3><p style="color:#716b80;margin:0">This section will be connected to its lesson content after the Lesson Preparation interface is completed.</p>';
+ }
+ panel.scrollIntoView({behavior:'smooth',block:'nearest'});
+}));
+</script>
+</body></html>
