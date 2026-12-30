@@ -30,6 +30,15 @@
 <button id="forgotBtn" class="btn secondary wide" style="margin-top:9px">Forgot password?</button>
 <div id="loginStatus" class="status"></div><p class="muted" style="font-size:11px;margin-top:15px">Access is restricted to active Super Admin accounts.</p>
 </section>
+
+<section id="resetView" class="login hidden">
+<h1>Set a new password</h1><p class="muted">Choose a new password for your Super Admin account.</p>
+<form id="resetForm">
+<div class="field"><label>New password</label><input id="newPassword" type="password" autocomplete="new-password" minlength="8" required></div>
+<div class="field"><label>Confirm new password</label><input id="confirmPassword" type="password" autocomplete="new-password" minlength="8" required></div>
+<button class="btn wide" type="submit">Save new password</button></form>
+<div id="resetStatus" class="status"></div>
+</section>
 <section id="appView" class="hidden">
 <div class="heading"><div><h1>Administration</h1><p>Manage accounts, access, subscriptions and platform activity.</p></div><span class="pill">SUPER ADMIN</span></div>
 <div class="layout">
@@ -97,6 +106,7 @@ async function loadLogs(){const rows=await rpc("admin_list_audit_logs");$("logsB
 async function loadAll(){try{await loadUsers();await Promise.all([loadSubs(),loadDevices(),loadLogs()])}catch(e){console.error(e);alert("Could not load administration data: "+e.message)}}
 function showView(name){document.querySelectorAll(".view").forEach(v=>v.classList.add("hidden"));$("view-"+name).classList.remove("hidden");document.querySelectorAll(".navbtn").forEach(b=>b.classList.toggle("active",b.dataset.view===name))}
 document.querySelectorAll(".navbtn").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
+$("resetForm").addEventListener("submit",async e=>{e.preventDefault();const p=$("newPassword").value;if(p!==$("confirmPassword").value){status("resetStatus","The passwords do not match.",true);return}status("resetStatus","Saving new password…");const {error}=await db.auth.updateUser({password:p});if(error){status("resetStatus",error.message,true);return}status("resetStatus","Password updated. You can now sign in.");$("resetForm").reset();$("resetView").classList.add("hidden");$("loginView").classList.remove("hidden");});
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();status("loginStatus","Signing in…");const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error){status("loginStatus",error.message,true);return}await boot()});
 $("forgotBtn").addEventListener("click",async()=>{const email=$("email").value.trim();if(!email){status("loginStatus","Enter your email address first.",true);return}const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.href});status("loginStatus",error?error.message:"Password reset email sent.",!!error)});
 $("logoutBtn").addEventListener("click",async()=>{await db.auth.signOut();location.reload()});
@@ -109,6 +119,6 @@ $("permissionForm").addEventListener("submit",async e=>{e.preventDefault();const
 $("closePermissions").addEventListener("click",()=>$("permissionModal").classList.add("hidden"));
 $("refreshUsers").addEventListener("click",loadUsers);$("refreshDevices").addEventListener("click",loadDevices);$("refreshLogs").addEventListener("click",loadLogs);
 $("userSearch").addEventListener("input",()=>{const term=$("userSearch").value.toLowerCase();document.querySelectorAll("#usersBody tr").forEach(tr=>tr.classList.toggle("hidden",!tr.textContent.toLowerCase().includes(term)))});
-db.auth.onAuthStateChange((_event)=>{if(_event==="SIGNED_OUT"){$("appView").classList.add("hidden");$("logoutBtn").classList.add("hidden");$("loginView").classList.remove("hidden")}});
+db.auth.onAuthStateChange((_event)=>{if(_event==="PASSWORD_RECOVERY"){$("loginView").classList.add("hidden");$("appView").classList.add("hidden");$("resetView").classList.remove("hidden")}if(_event==="SIGNED_OUT"){$("appView").classList.add("hidden");$("logoutBtn").classList.add("hidden");$("loginView").classList.remove("hidden")}});
 boot();
 </script></body></html>
