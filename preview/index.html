@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#25104f">
 <title>SmartPrep | Teacher Workspace Preview</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--ink:#21183a;--muted:#716b80;--purple:#5427a6;--purple2:#7a48d4;--lav:#f1ebff;--line:#e7e0f1;--paper:#fff;--bg:#f8f6fc;--green:#27836c}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,"Segoe UI",Arial,sans-serif;line-height:1.5}
@@ -31,10 +32,10 @@ footer{text-align:center;color:#91899f;font-size:11px;margin:35px 0 0}
 <h1>Welcome back</h1><p>Enter your teacher access code to continue.</p>
 <label for="accessCode">Teacher access code</label><input id="accessCode" type="text" placeholder="Enter your code" autocomplete="one-time-code" maxlength="24">
 <button class="primary" id="loginBtn">Continue</button>
-<div class="hint">Interface preview only. Secure code verification and device activation will be connected during the account-system stage.</div>
+<div class="hint" id="loginStatus" role="status">Your access code is issued by the Super Admin. A new device login automatically signs out the previous device.</div>
 </section>
 <section id="homeView" class="hidden">
-<div class="welcome"><div><h1>Welcome, Teacher</h1><p>Your subscribed stages are ready.</p></div><span class="tag" style="background:#eee7fa;color:#5427a6;border-color:#ded2f2">MY WORKSPACE</span></div>
+<div class="welcome"><div><h1>Welcome, <span id="teacherName">Teacher</span></h1><p>Your subscribed stages are ready.</p></div><button id="teacherLogout" class="back" style="margin:0">Sign out</button></div>
 <div class="quote"><small>Daily inspiration for teachers</small><blockquote id="dailyQuote"></blockquote><div class="foot">A daily reminder of the difference you make.</div></div>
 <div class="section-head"><h2>My subscribed stages</h2><span>Active subscriptions</span></div>
 <div class="stages" id="stageList">
@@ -57,35 +58,27 @@ footer{text-align:center;color:#91899f;font-size:11px;margin:35px 0 0}
 <footer>SmartPrep · Teacher support workspace</footer>
 </main>
 <script>
-const quotes=[
-"“A great teacher doesn’t just teach; they inspire a lifelong love of learning.”",
-"“The influence of a good teacher can never be erased.”",
-"“Every lesson is an opportunity to make a difference.”",
-"“Teaching is the art of helping discovery happen.”",
-"“Small steps in learning can lead to remarkable journeys.”",
-"“Your patience today can become a student’s confidence tomorrow.”",
-"“A teacher plants seeds of knowledge that grow beyond the classroom.”"
-];
-const day=Math.floor(Date.now()/86400000);
-document.getElementById('dailyQuote').textContent=quotes[day%quotes.length];
-const loginView=document.getElementById('loginView'),homeView=document.getElementById('homeView'),stageView=document.getElementById('stageView');
-document.getElementById('loginBtn').addEventListener('click',()=>{
- if(!document.getElementById('accessCode').value.trim()){alert('Please enter your teacher access code.');return;}
- loginView.classList.add('hidden');homeView.classList.remove('hidden');
-});
-document.querySelectorAll('.stage').forEach(b=>b.addEventListener('click',()=>{homeView.classList.add('hidden');stageView.classList.remove('hidden');document.getElementById('stageHeading').textContent='Grade '+b.dataset.stage;}));
-document.getElementById('backHome').addEventListener('click',()=>{stageView.classList.add('hidden');homeView.classList.remove('hidden');document.getElementById('detailPanel').classList.add('hidden');});
-document.getElementById('prepBtn').addEventListener('click',()=>{window.location.href='index.html';});
-const panel=document.getElementById('detailPanel');
-document.querySelectorAll('[data-panel]').forEach(b=>b.addEventListener('click',()=>{
- const kind=b.dataset.panel;panel.classList.remove('hidden');
- if(kind==='resources'){
- panel.innerHTML='<h3>Resources · Grade 12</h3>'+['Theme 1 · News and the Media','Theme 2 · Work and Careers','Theme 3 · Health and Safety','Theme 4 · Citizenship'].map((t,i)=>'<details class="theme"><summary>'+t+'</summary><div class="units">'+[1,2,3,4,5].map(n=>'<button type="button">Unit '+n+'</button>').join('')+'</div></details>').join('');
- }else{
- const titles={warm:'Warming Up',closing:'Closing Assessment',activities:'Activities'};
- panel.innerHTML='<h3>'+titles[kind]+'</h3><p style="color:#716b80;margin:0">This section will be connected to its lesson content after the Lesson Preparation interface is completed.</p>';
- }
- panel.scrollIntoView({behavior:'smooth',block:'nearest'});
-}));
+const SUPABASE_URL="https://wxluscbjezfqgeikfdos.supabase.co";
+const SUPABASE_KEY="sb_publishable_dlAPokWtbPiZc2aNU-Z25Q_AcyuaktJ";
+const API=SUPABASE_URL+"/functions/v1/teacher-session";
+const quotes=["“A great teacher doesn’t just teach; they inspire a lifelong love of learning.”","“The influence of a good teacher can never be erased.”","“Every lesson is an opportunity to make a difference.”","“Teaching is the art of helping discovery happen.”","“Small steps in learning can lead to remarkable journeys.”","“Your patience today can become a student’s confidence tomorrow.”","“A teacher plants seeds of knowledge that grow beyond the classroom.”"];
+const $=id=>document.getElementById(id),day=Math.floor(Date.now()/86400000);
+$("dailyQuote").textContent=quotes[day%quotes.length];
+const loginView=$("loginView"),homeView=$("homeView"),stageView=$("stageView");
+let currentStages=[];
+function deviceId(){let id=localStorage.getItem("smartprep_device_id");if(!id){id=crypto.randomUUID()+crypto.randomUUID();localStorage.setItem("smartprep_device_id",id)}return id}
+function deviceLabel(){return [navigator.userAgentData?.platform||navigator.platform||"Device",/Android/i.test(navigator.userAgent)?"Android":/iPhone|iPad/i.test(navigator.userAgent)?"iOS":/Windows/i.test(navigator.userAgent)?"Windows":/Mac/i.test(navigator.userAgent)?"Mac":"Browser"].join(" · ").slice(0,110)}
+async function api(action,extra={}){const res=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY},body:JSON.stringify({action,device_id:deviceId(),device_label:deviceLabel(),session_token:localStorage.getItem("smartprep_teacher_session")||"",...extra})});const data=await res.json();if(!res.ok)throw new Error(data.error||"Request failed");return data}
+function showError(message){$("loginStatus").textContent=message;$("loginStatus").style.color="#b43d58"}
+function enter(data){currentStages=data.stages||[];$("teacherName").textContent=data.teacher?.display_name||"Teacher";$("stageList").innerHTML=currentStages.map(s=>{const n=s.stage_code.replace("G","");return '<button class="stage" data-stage="'+n+'"><span class="num">'+n+'</span><strong>Grade '+n+'</strong><small>Open stage workspace →</small></button>'}).join("");loginView.classList.add("hidden");stageView.classList.add("hidden");homeView.classList.remove("hidden");bindStages()}
+function bindStages(){document.querySelectorAll(".stage").forEach(b=>b.addEventListener("click",()=>{homeView.classList.add("hidden");stageView.classList.remove("hidden");$("stageHeading").textContent="Grade "+b.dataset.stage}))}
+$("loginBtn").addEventListener("click",async()=>{const code=$("accessCode").value.trim();if(!code){showError("Please enter your teacher access code.");return}const btn=$("loginBtn");btn.disabled=true;btn.textContent="Verifying…";showError("Verifying your account and device…");try{const data=await api("login",{access_code:code});localStorage.setItem("smartprep_teacher_session",data.session_token);enter(data)}catch(e){showError(e.message)}finally{btn.disabled=false;btn.textContent="Continue"}});
+$("accessCode").addEventListener("keydown",e=>{if(e.key==="Enter")$("loginBtn").click()});
+$("teacherLogout").addEventListener("click",async()=>{try{await api("logout")}catch{}localStorage.removeItem("smartprep_teacher_session");homeView.classList.add("hidden");stageView.classList.add("hidden");loginView.classList.remove("hidden");$("accessCode").value=""});
+$("backHome").addEventListener("click",()=>{stageView.classList.add("hidden");homeView.classList.remove("hidden");$("detailPanel").classList.add("hidden")});
+$("prepBtn").addEventListener("click",()=>{window.location.href="index.html"});
+const panel=$("detailPanel");
+document.querySelectorAll("[data-panel]").forEach(b=>b.addEventListener("click",()=>{const kind=b.dataset.panel;panel.classList.remove("hidden");if(kind==="resources"){panel.innerHTML="<h3>Resources · "+$("stageHeading").textContent+"</h3>"+["Theme 1 · News and the Media","Theme 2 · Work and Careers","Theme 3 · Health and Safety","Theme 4 · Citizenship"].map(t=>'<details class="theme"><summary>'+t+'</summary><div class="units">'+[1,2,3,4,5].map(n=>'<button type="button">Unit '+n+'</button>').join("")+"</div></details>").join("")}else{const titles={warm:"Warming Up",closing:"Closing Assessment",activities:"Activities"};panel.innerHTML="<h3>"+titles[kind]+"</h3><p style='color:#716b80;margin:0'>This section will be connected to its lesson content after the Lesson Preparation interface is completed.</p>"}panel.scrollIntoView({behavior:"smooth",block:"nearest"})}));
+(async()=>{const token=localStorage.getItem("smartprep_teacher_session");if(!token)return;try{const data=await api("verify");enter(data)}catch(e){localStorage.removeItem("smartprep_teacher_session");showError(e.message)}})();
 </script>
 </body></html>
